@@ -380,7 +380,7 @@ function generateArticleHTML(post, structure, site, index = 0) {
         // 根據站點和索引生成預設圖片
         const imgIndex = (index % 3) + 1;
         const imgType = structure.type === 'daily' ? 'daily' : 'fixed';
-        imgUrl = `https://github.com/liouyuting112/static-sites-monorepo-1/blob/main/shared-assets/${site}-${imgType}${imgIndex}.webp?raw=true`;
+        imgUrl = `https://github.com/test100web/100-website/tree/main/shared-assets/${site}-${imgType}${imgIndex}.webp?raw=true`;
     }
     
     // 根據結構類型生成 HTML

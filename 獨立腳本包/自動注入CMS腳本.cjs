@@ -22,6 +22,7 @@ function injectCMSScripts(htmlContent, filePath, siteName) {
     // 檢查是否已經有 CMS 腳本
     const hasHomeCMS = htmlContent.includes('home-cms.js');
     const hasAllDailyCMS = htmlContent.includes('all-daily-articles-cms.js');
+    const hasArticleCMS = htmlContent.includes('article-cms.js');
     
     // 1. 處理 all-daily-articles.html - 注入 all-daily-articles-cms.js
     if (fileName === 'all-daily-articles' && !hasAllDailyCMS) {
@@ -40,6 +41,18 @@ function injectCMSScripts(htmlContent, filePath, siteName) {
         if (bodyEndMatch) {
             const insertPosition = bodyEndMatch.index;
             const scriptTag = `\n    <script src="${relativePath}home-cms.js" data-site="${siteName}"></script>`;
+            htmlContent = htmlContent.slice(0, insertPosition) + scriptTag + htmlContent.slice(insertPosition);
+        }
+    }
+    
+    // 3. 處理文章頁面（在 articles 或 fixed-articles 資料夾中）- 注入 article-cms.js
+    if ((parentDir === 'articles' || parentDir === 'fixed-articles') && !hasArticleCMS) {
+        const bodyEndMatch = htmlContent.match(/<\/body>/i);
+        if (bodyEndMatch) {
+            const insertPosition = bodyEndMatch.index;
+            // 文章頁面需要回到上一層（../）或上兩層（../../）來找到 article-cms.js
+            const articleRelativePath = parentDir === 'articles' ? '../' : '../../';
+            const scriptTag = `\n    <script src="${articleRelativePath}article-cms.js" data-site="${siteName}"></script>\n`;
             htmlContent = htmlContent.slice(0, insertPosition) + scriptTag + htmlContent.slice(insertPosition);
         }
     }

@@ -37,57 +37,21 @@
         </nav>
     </header>
 
-    <main>
-        <section class="asymmetric-hero">
-            <div class="hero-asymmetric-left">
+    <main><section class="page-hero">
+            <div class="container">
                 <h1>所有每日文章</h1>
-                <p>探索科學觀察的樂趣</p>
             </div>
         </section>
 
-        <div class="asymmetric-layout">
-            <div class="article-list-section">
-                <div class="article-list">
-                    <article class="article-list-item">
-                        <a href="articles/2025-12-10.html">
-                            <div class="article-list-image">
-                                <img src="https://github.com/liouyuting112/static-sites-monorepo-1/blob/main/shared-assets/sgo004-daily20251210.webp?raw=true" alt="觀察物理現象" loading="lazy">
-                            </div>
-                            <div class="article-list-content">
-                                <h3>觀察物理現象</h3>
-                                <p class="article-date">2025-12-10</p>
-                                <p>從光的折射到聲音的傳播，每個物理現象都遵循著一定的規律...</p>
-                            </div>
-                        </a>
-                    </article>
-                    <article class="article-list-item">
-                        <a href="articles/2025-12-09.html">
-                            <div class="article-list-image">
-                                <img src="https://github.com/liouyuting112/static-sites-monorepo-1/blob/main/shared-assets/sgo004-daily20251209.webp?raw=true" alt="觀察自然現象" loading="lazy">
-                            </div>
-                            <div class="article-list-content">
-                                <h3>觀察自然現象</h3>
-                                <p class="article-date">2025-12-09</p>
-                                <p>從雲的形狀到風的方向，每個自然現象都告訴我們一些關於世界的資訊...</p>
-                            </div>
-                        </a>
-                    </article>
-                    <article class="article-list-item">
-                        <a href="articles/2025-12-08.html">
-                            <div class="article-list-image">
-                                <img src="https://github.com/liouyuting112/static-sites-monorepo-1/blob/main/shared-assets/sgo004-daily20251208.webp?raw=true" alt="觀察實驗的視覺化" loading="lazy">
-                            </div>
-                            <div class="article-list-content">
-                                <h3>觀察細胞的結構</h3>
-                                <p class="article-date">2025-12-08</p>
-                                <p>用簡單的方法觀察細胞的結構，你會發現微觀世界比想像中更加精彩...</p>
-                            </div>
-                        </a>
-                    </article>
+
+        <section class="articles-list">
+            <div class="container">
+                <div class="articles-grid">
+                    <!-- 文章列表將由 all-daily-articles-cms.js 動態載入（每頁10篇，超過10篇顯示分頁） -->
+                    <p style="text-align: center; padding: 2rem; color: #666;">載入中...</p>
                 </div>
             </div>
-        </div>
-    </main>
+        </section></main>
 
     <footer>
         <div class="container">
@@ -96,6 +60,7 @@
     </footer>
 
     <script src="js/main.js"></script>
-</body>
+
+    <script src="all-daily-articles-cms.js" data-site="sgo004"></script></body>
 </html>
 

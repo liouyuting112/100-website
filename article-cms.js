@@ -1,5 +1,5 @@
 // =========================================================
-// Strapi CMS ?��??��?載入?�本
+// Strapi CMS 文章載入腳本
 // =========================================================
 
 console.log('✅ article-cms.js 已載入');
@@ -25,23 +25,23 @@ const STRAPI_URL = getStrapiUrl();
 const STRAPI_API_TOKEN = ''; // 如果 Public 角色有權限，可以留空；否則填入 API Token
 
 // =========================================================
-// 工具?�數：統一?��? Strapi 資�?結�?
+// 工具函數：統一處理 Strapi 資料結構
 // =========================================================
 
 function getPostAttributes(item) {
-    // ?��??�種?�能?��??��?構�?
-    // 1. 標�? Strapi v4: {id, attributes: {title, slug, ...}}
-    // 2. ?�平結�?: {id, title, slug, ...}
+    // 支援兩種可能的資料結構
+    // 1. 標準 Strapi v4: {id, attributes: {title, slug, ...}}
+    // 2. 扁平結構: {id, title, slug, ...}
     if (item.attributes) {
         return item.attributes;
     }
-    // 如�??��?平�?構�??�接返�??��?item（除�?id�?
+    // 如果是扁平結構，直接返回該item（除了id）
     const { id, documentId, ...attrs } = item;
     return attrs;
 }
 
 // =========================================================
-// �?URL 路�??�斷站�??�稱
+// 從URL路徑判斷網站名稱
 // =========================================================
 
 function getSiteFromPath() {
@@ -56,11 +56,11 @@ function getSiteFromPath() {
     }
     
     const path = window.location.pathname;
-    // 檢查五個星座網站
-    const zodiacMatch = path.match(/\/(cds006|so007|awh008|zfh009|sce010)\//);
-    if (zodiacMatch) {
-        console.log('✅ 從路徑提取到網站名稱:', zodiacMatch[1]);
-        return zodiacMatch[1];
+    // 檢查五個星座網站和科學探索館
+    const siteMatch = path.match(/\/(cds006|so007|awh008|zfh009|sce010|seh001|kfd003|sgo004|kst005|kel002)\//);
+    if (siteMatch) {
+        console.log('✅ 從路徑提取到網站名稱:', siteMatch[1]);
+        return siteMatch[1];
     }
     
     // 檢查 siteX 格式
@@ -73,7 +73,7 @@ function getSiteFromPath() {
     const pathParts = path.split('/');
     const siteIndex = pathParts.findIndex(part => 
         (part.startsWith('site') && /^site\d+$/.test(part)) ||
-        /^(cds006|so007|awh008|zfh009|sce010)$/.test(part)
+        /^(cds006|so007|awh008|zfh009|sce010|seh001|kfd003|sgo004|kst005|kel002)$/.test(part)
     );
     if (siteIndex !== -1) {
         return pathParts[siteIndex];
@@ -81,7 +81,7 @@ function getSiteFromPath() {
     
     // 如果還是找不到，嘗試從當前目錄名稱提取
     const currentDir = pathParts[pathParts.length - 2]; // 倒數第二個可能是目錄名
-    if (/^(cds006|so007|awh008|zfh009|sce010)$/.test(currentDir)) {
+    if (/^(cds006|so007|awh008|zfh009|sce010|seh001|kfd003|sgo004|kst005|kel002)$/.test(currentDir)) {
         console.log('✅ 從當前目錄提取到網站名稱:', currentDir);
         return currentDir;
     }
@@ -91,33 +91,33 @@ function getSiteFromPath() {
 }
 
 // =========================================================
-// �?URL ?��??��? slug
+// 從URL提取文章 slug
 // =========================================================
 
 function getSlugFromUrl() {
     const path = window.location.pathname;
-    // 例�?�?site1/articles/2025-12-01.html ??/articles/2025-12-01.html
+    // 例如：site1/articles/2025-12-01.html 或 /articles/2025-12-01.html
     const match = path.match(/\/([^\/]+)\.html$/);
     if (match) {
-        return match[1]; // 返�? 2025-12-01 �?
+        return match[1]; // 返回 2025-12-01 等
     }
     return null;
 }
 
 // =========================================================
-// �?Strapi ?��??��??��?
+// 從Strapi獲取文章資料
 // =========================================================
 
 async function fetchArticleFromStrapi(site, slug) {
     try {
-        // 構建 API URL，使??Strapi ?�篩?��???
+        // 構建 API URL，使用Strapi的篩選功能
         const url = `${STRAPI_URL}/api/posts?filters[site][$eq]=${site}&filters[slug][$eq]=${slug}`;
         
         const headers = {
             'Content-Type': 'application/json'
         };
         
-        // 如�???API Token，�???Authorization header
+        // 如果有API Token，加入Authorization header
         if (STRAPI_API_TOKEN) {
             headers['Authorization'] = `Bearer ${STRAPI_API_TOKEN}`;
         }
@@ -125,28 +125,28 @@ async function fetchArticleFromStrapi(site, slug) {
         const response = await fetch(url, { headers });
         
         if (!response.ok) {
-            console.error(`??Strapi API ?�誤 (${response.status}):`, await response.text());
+            console.error(`❌ Strapi API 錯誤 (${response.status}):`, await response.text());
             return null;
         }
         
         const data = await response.json();
-        console.log(`???��?�?Strapi ?��??��? (${site} - ${slug}):`, data);
+        console.log(`✅ 成功從Strapi獲取文章 (${site} - ${slug}):`, data);
         
-        // Strapi v4 ?��??��?構�?data ?�陣??
+        // Strapi v4的資料結構：data是陣列
         if (data.data && Array.isArray(data.data) && data.data.length > 0) {
-            return data.data[0]; // 返�?第�?篇�?章�??�該?��?一篇�?
+            return data.data[0]; // 返回第一篇文章（應該只有一篇）
         }
         
-        console.warn(`?��? ?��??��?�?(${site} - ${slug})`);
+        console.warn(`⚠️ 找不到文章資料(${site} - ${slug})`);
         return null;
     } catch (error) {
-        console.error(`???��? Strapi ?��?失�? (${site} - ${slug}):`, error);
+        console.error(`❌ 獲取 Strapi 資料失敗 (${site} - ${slug}):`, error);
         return null;
     }
 }
 
 // =========================================================
-// ?��? HTML ?�容（�? <article> 標籤中�??��??�直?�使?��?
+// 提取 HTML 內容（從 <article> 標籤中提取，或直接使用）
 // =========================================================
 
 function extractArticleContent(htmlString) {
@@ -154,43 +154,43 @@ function extractArticleContent(htmlString) {
         return null;
     }
     
-    // ?�建?��? DOM 來解??HTML
+    // 建立一個 DOM 來解析HTML
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = htmlString;
     
-    // ?�試?�到 <article> 標籤
+    // 嘗試找到 <article> 標籤
     const article = tempDiv.querySelector('article.article-content') || tempDiv.querySelector('article');
     
     if (article) {
-        // 返�? <article> ?�部??HTML（�??�括 <article> 標籤?�身�?
+        // 返回 <article> 內部的HTML（不包括 <article> 標籤本身）
         let content = article.innerHTML;
-        // 移除 <h1> 標�?（�?�?title 欄�?載入�?
+        // 移除 <h1> 標題（因為title欄位會載入）
         content = content.replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, '').trim();
         return content;
     }
     
-    // 如�?沒�? <article>，�?試找 <body> ?�容
+    // 如果沒有 <article>，嘗試找 <body> 內容
     const body = tempDiv.querySelector('body');
     if (body) {
         let content = body.innerHTML;
-        // 移除 <h1> 標�?
+        // 移除 <h1> 標題
         content = content.replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, '').trim();
         return content;
     }
     
-    // 如�??��??��??�接返�??��?HTML（可?�是純內容�?
-    // 但�?要移??<h1>
+    // 如果都沒有，直接返回該HTML（可能是純內容）
+    // 但要移除<h1>
     let content = htmlString;
     content = content.replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, '').trim();
     return content;
 }
 
 // =========================================================
-// 載入?��??��??��???
+// 載入文章內容功能
 // =========================================================
 
-// 顯示??slug（網?�中�? 2025-12-01 等�???Strapi ?�部 slug ?��???
-// ?��? Strapi 仍使??2025-12-01~03 作為 slug，�?網�?希�???2025-12-01~03
+// 顯示用的slug（網站中的 2025-12-01 等）與Strapi內部的slug對應
+// 目前 Strapi 仍使用2025-12-01~03 作為 slug，而網站希望顯示2025-12-01~03
 function mapDisplaySlugToStrapiSlug(slug) {
     // 直接返回 slug，因為 Strapi 中的 slug 已經是正確的格式
     // 不需要映射，直接使用 URL 中的 slug 查詢 Strapi
@@ -307,23 +307,23 @@ async function loadArticleContent() {
     const displaySlug = getSlugFromUrl();
     
     if (!displaySlug) {
-        console.warn('?��? ?��?�?URL ?��??��? slug');
+        console.warn('⚠️ 無法從URL提取文章 slug');
         return;
     }
     
     const slug = mapDisplaySlugToStrapiSlug(displaySlug);
     
-    console.log(`?? ?��?載入?��??��? (${site} - 顯示 slug: ${displaySlug}, Strapi slug: ${slug})...`);
+    console.log(`🔍 開始載入文章內容 (${site} - 顯示 slug: ${displaySlug}, Strapi slug: ${slug})...`);
     
-    // ?�到?��?容器（支?��?種�?構�?
+    // 找到文章容器（支援多種結構）
     let articleContainer = document.querySelector('article.article-content');
     
-    // 如�??��??��??�試?��?結�?
+    // 如果找不到，嘗試其他結構
     if (!articleContainer) {
         articleContainer = document.querySelector('article');
     }
     
-    // 如�??�是?��??��??�試 main > article
+    // 如果還是找不到，嘗試 main > article
     if (!articleContainer) {
         const main = document.querySelector('main');
         if (main) {
@@ -331,7 +331,7 @@ async function loadArticleContent() {
         }
     }
     
-    // 如�??�是?��??��??�試 .post ??.post-content
+    // 如果還是找不到，嘗試 .post 或 .post-content
     if (!articleContainer) {
         articleContainer = document.querySelector('.post') || document.querySelector('.post-content');
     }
@@ -341,11 +341,11 @@ async function loadArticleContent() {
         return;
     }
     
-    // �?Strapi ?��??��?
+    // 從Strapi獲取文章
     const articleData = await fetchArticleFromStrapi(site, slug);
     
     if (!articleData) {
-        console.log('?��? ?��?�?Strapi 載入?��?，�??��??��??��??�容');
+        console.log('⚠️ 無法從Strapi載入文章，保留原本內容');
         return;
     }
     
@@ -376,7 +376,7 @@ async function loadArticleContent() {
         return;
     }
     
-    // 移除?�能?��???<h1> 標�?（�? Strapi 載入?�內容中�?
+    // 移除可能重複的<h1>標題（從 Strapi 載入的內容中）
     extractedContent = extractedContent.replace(/<h1[^>]*>[\s\S]*?<\/h1>/gi, '').trim();
     
     // 移除可能包含「發布於」「發佈於」等日期資訊的區塊，避免與頁面上原本日期重複
@@ -410,15 +410,15 @@ async function loadArticleContent() {
         document.title = `${attrs.title} | ${siteTitle}`;
     }
     
-    // 保�??��??��?構�?如�???.post-header, .post-meta 等�?
+    // 保留原有結構（如果有.post-header, .post-meta 等）
     const existingHeader = articleContainer.querySelector('.post-header');
     const existingMeta = articleContainer.querySelector('.post-meta, .meta');
     const existingContent = articleContainer.querySelector('.post-content');
     
-    // 清空?�本?�內�?
+    // 清空原本內容
     articleContainer.innerHTML = '';
     
-    // 如�??��??��?構�??�恢�?
+    // 如果有原有結構，恢復它
     if (existingHeader) {
         articleContainer.appendChild(existingHeader);
         const h1InHeader = existingHeader.querySelector('h1');
@@ -436,27 +436,27 @@ async function loadArticleContent() {
         articleContainer.appendChild(h1);
     }
     
-    // 如�??��???meta，恢復�?
+    // 如果有原有meta，恢復它
     if (existingMeta) {
         articleContainer.appendChild(existingMeta);
     }
     
-    // 如�??��???content 容器，使?��?
+    // 如果有原有content容器，使用它
     if (existingContent) {
         existingContent.innerHTML = extractedContent;
         articleContainer.appendChild(existingContent);
     } else {
-        // ?�入�?Strapi 載入?�內容�?已�?移除�?<h1>�?
+        // 插入從Strapi載入的內容（已經移除<h1>）
         const contentDiv = document.createElement('div');
         contentDiv.innerHTML = extractedContent;
         articleContainer.appendChild(contentDiv);
     }
     
-    console.log(`??已�??��??��?章內??(${site} - ${slug})`);
+    console.log(`✅ 已成功載入文章內容(${site} - ${slug})`);
 }
 
 // =========================================================
-// ?��??��?：�??��??��??��?
+// 初始化：頁面載入時執行
 // =========================================================
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -467,15 +467,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // 立即更新導覽列連結（無論是否有文章容器）
     updateNavDailyLink(site);
     
-    // 查找文章容器?��?�?
+    // 查找文章容器（多種結構）
     let articleContainer = document.querySelector('article.article-content');
     
-    // 如�??��??��??�試?��?結�?
+    // 如果找不到，嘗試其他結構
     if (!articleContainer) {
         articleContainer = document.querySelector('article');
     }
     
-    // 如�??�是?��??��??�試 main > article
+    // 如果還是找不到，嘗試 main > article
     if (!articleContainer) {
         const main = document.querySelector('main');
         if (main) {
@@ -483,7 +483,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // 如�??�是?��??��??�試 .post ??.post-content
+    // 如果還是找不到，嘗試 .post 或 .post-content
     if (!articleContainer) {
         articleContainer = document.querySelector('.post') || document.querySelector('.post-content');
     }

@@ -110,8 +110,13 @@ function extractDateFromSlug(slug) {
 
 // 提取廣告資訊（從 index.html）
 function extractAdInfo(html) {
-    // 尋找廣告區域
-    const adSectionMatch = html.match(/<section[^>]*class=["'][^"']*ad[^"']*["'][^>]*>([\s\S]*?)<\/section>/i);
+    // 尋找廣告區域（支援 section 或 aside 標籤）
+    let adSectionMatch = html.match(/<section[^>]*class=["'][^"']*ad[^"']*["'][^>]*>([\s\S]*?)<\/section>/i);
+    if (!adSectionMatch) {
+        // 如果沒有找到 section，嘗試找 aside
+        adSectionMatch = html.match(/<aside[^>]*class=["'][^"']*ad[^"']*["'][^>]*>([\s\S]*?)<\/aside>/i);
+    }
+    
     if (!adSectionMatch) {
         return null;
     }
@@ -189,12 +194,17 @@ function detectFileType(filePath, html) {
 // 從資料夾路徑提取網站名稱
 function extractSiteName(folderPath) {
     const folderName = path.basename(folderPath);
-    // 如果已經是簡短名稱（如 site1, cds006），直接返回
-    if (/^(site\d+|cds\d+|dlh\d+|awh\d+|sce\d+|zfh\d+|so\d+)$/i.test(folderName)) {
+    // 如果已經是簡短名稱（如 site1, cds006, seh001），直接返回
+    if (/^(site\d+|cds\d+|dlh\d+|awh\d+|sce\d+|zfh\d+|so\d+|seh\d+|kfd\d+|sgo\d+|kst\d+|kel\d+)$/i.test(folderName)) {
         return folderName.toLowerCase();
     }
-    // 移除常見的後綴，保留原始名稱
-    return folderName.replace(/站$/, '').toLowerCase();
+    // 嘗試從完整名稱中提取簡短代碼（如：科學探索館seh001 -> seh001）
+    const codeMatch = folderName.match(/(seh\d+|kfd\d+|sgo\d+|kst\d+|kel\d+|cds\d+|dlh\d+|awh\d+|sce\d+|zfh\d+|so\d+|site\d+)/i);
+    if (codeMatch) {
+        return codeMatch[1].toLowerCase();
+    }
+    // 找不到代碼時，直接使用資料夾原名（保留大小寫與中文）
+    return folderName;
 }
 
 module.exports = {

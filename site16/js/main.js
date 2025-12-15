@@ -104,21 +104,21 @@ var dailyArticlesData = [
     date: "2025-12-04",
     title: "晨間練習：一杯咖啡與今日的溫度",
     desc: "有時候我會發現，早上那杯咖啡，好像比鬧鐘還有用...",
-    img: "https://github.com/liouyuting112/static-sites-monorepo-1/blob/main/shared-assets/site16-daily1.webp?raw=true",
+    img: "https://github.com/test100web/100-website/tree/main/shared-assets/site16-daily1.webp?raw=true",
     url: "articles/2025-12-04.html"
   },
   {
     date: "2025-12-05",
     title: "傍晚散步的香氣與光",
     desc: "傍晚的公園有點涼，不是冷，是一種放鬆下來的訊號...",
-    img: "https://github.com/liouyuting112/static-sites-monorepo-1/blob/main/shared-assets/site16-daily2.webp?raw=true",
+    img: "https://github.com/test100web/100-website/tree/main/shared-assets/site16-daily2.webp?raw=true",
     url: "articles/2025-12-05.html"
   },
   {
     date: "2025-12-06",
     title: "夜裡自白：獨處小筆記",
     desc: "有時候燈光很暗，卻特別想寫點什麼，小心記下今天的自己...",
-    img: "https://github.com/liouyuting112/static-sites-monorepo-1/blob/main/shared-assets/site16-daily3.webp?raw=true",
+    img: "https://github.com/test100web/100-website/tree/main/shared-assets/site16-daily3.webp?raw=true",
     url: "articles/2025-12-06.html"
   }
 ];

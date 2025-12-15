@@ -275,7 +275,7 @@ function generateArticleHTML(post, structure, site, index) {
     if (!imgUrl) {
         // 根據索引循環使用圖片
         const imgIndex = (index % 3) + 1;
-        imgUrl = `https://github.com/liouyuting112/static-sites-monorepo-1/blob/main/shared-assets/${site}-daily${imgIndex}.webp?raw=true`;
+        imgUrl = `https://github.com/test100web/100-website/tree/main/shared-assets/${site}-daily${imgIndex}.webp?raw=true`;
     }
     
     // 根據結構類型生成 HTML
