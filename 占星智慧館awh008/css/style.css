@@ -8,7 +8,7 @@
     --brown: #6b5b47;
     --dark-brown: #4a3f2e;
     --text-dark: #2d2418;
-    --text-gray: #6b5b47;
+    --text-gray: #5a4a37; /* 提高對比度，從 #6b5b47 調整為更深的顏色 */
 }
 
 * {
@@ -17,12 +17,20 @@
     padding: 0;
 }
 
+/* 全局圖片響應式規則 */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
 body {
     font-family: 'Noto Sans TC', sans-serif;
     background: var(--cream);
     color: var(--text-dark);
     line-height: 1.8;
     font-size: 16px;
+    overflow-x: hidden; /* 防止橫向捲軸 */
 }
 
 a {
@@ -149,6 +157,7 @@ header {
     gap: 0;
     min-height: 500px;
     background: linear-gradient(135deg, var(--dark-brown) 0%, var(--brown) 100%);
+    overflow: hidden; /* 防止內容溢出 */
 }
 
 .hero-text {
@@ -157,6 +166,7 @@ header {
     justify-content: center;
     padding: 4rem;
     color: var(--cream);
+    overflow: hidden; /* 防止文字溢出 */
 }
 
 .hero-text h1 {
@@ -178,15 +188,17 @@ header {
     justify-content: center;
     padding: 2rem;
     background: rgba(212, 175, 55, 0.1);
+    overflow: hidden; /* 防止圖片溢出 */
 }
 
 .hero-image img {
     width: 100%;
-    max-width: 600px;
+    max-width: 100%;
     height: auto;
     border-radius: 10px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     border: 3px solid var(--gold);
+    object-fit: cover; /* 確保圖片比例正確 */
 }
 
 /* Daily Articles Section */
@@ -219,18 +231,22 @@ header {
     position: relative;
     margin-bottom: 3rem;
     z-index: 1;
+    /* 確保按鈕容器在最上層 */
+    isolation: isolate; /* 創建新的層疊上下文，但不影響子元素的z-index */
 }
 
 .articles-container {
     overflow: hidden;
     position: relative;
     z-index: 1;
+    /* 確保不會遮擋按鈕 */
+    margin-bottom: 0; /* 移除底部間距，讓按鈕緊貼容器 */
 }
 
 .articles-track {
     display: flex;
     transition: transform 0.5s ease;
-    gap: 2rem;
+    gap: 2rem; /* 使用gap，移除margin-right避免重複計算 */
 }
 
 .article-box {
@@ -245,12 +261,9 @@ header {
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
     transition: transform 0.3s, box-shadow 0.3s;
     border: 2px solid transparent;
-    margin-right: 2rem;
+    margin-right: 0; /* 移除margin-right，改用gap */
     box-sizing: border-box;
-}
-
-.article-box:last-child {
-    margin-right: 0;
+    max-width: 100%; /* 確保不會超出容器 */
 }
 
 .article-box:hover {
@@ -265,6 +278,7 @@ header {
 
 .article-box img {
     width: 100%;
+    max-width: 100%;
     height: 220px;
     object-fit: cover;
 }
@@ -295,6 +309,7 @@ header {
     color: var(--text-gray);
     line-height: 1.7;
     font-size: 0.95rem;
+    /* 確保對比度足夠，如果背景是白色，文字顏色已經足夠深 */
 }
 
 .view-all-container {
@@ -342,6 +357,7 @@ header {
     transition: transform 0.3s, box-shadow 0.3s;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
     border: 3px solid transparent;
+    max-width: 100%; /* 確保不會超出容器 */
 }
 
 .topic-card:hover {
@@ -356,6 +372,7 @@ header {
 
 .topic-card img {
     width: 100%;
+    max-width: 100%;
     height: 250px;
     object-fit: cover;
 }
@@ -373,6 +390,7 @@ header {
 .topic-info p {
     color: var(--text-gray);
     line-height: 1.8;
+    /* 確保對比度足夠 */
 }
 
 /* Ad Section - 內容中間 */
@@ -394,12 +412,13 @@ header {
 }
 
 .ad-wrapper img {
+    width: 100%;
     max-width: 100%;
     height: auto;
-    max-width: 800px;
     border-radius: 10px;
     border: 3px solid var(--gold);
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    object-fit: contain; /* 確保圖片完整顯示 */
 }
 
 /* Page Content Styles */
@@ -434,6 +453,8 @@ header {
     border-radius: 15px;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
     border: 3px solid var(--gold);
+    width: 100%; /* 確保響應式 */
+    box-sizing: border-box; /* 確保padding不會導致溢出 */
 }
 
 .content-block h2 {
@@ -500,6 +521,8 @@ footer p {
     gap: 2.5rem;
     max-width: 1400px;
     margin: 0 auto;
+    width: 100%; /* 確保響應式 */
+    box-sizing: border-box;
 }
 
 .article-item {
@@ -533,6 +556,7 @@ footer p {
     top: 0;
     left: 0;
     width: 100%;
+    max-width: 100%;
     height: 100%;
     object-fit: cover;
 }
@@ -563,6 +587,7 @@ footer p {
     color: var(--text-gray);
     line-height: 1.8;
     font-size: 1rem;
+    /* 確保對比度足夠 */
 }
 
 /* Article Page Styles */
@@ -596,11 +621,12 @@ footer p {
 
 .article-header img {
     width: 100%;
-    max-width: 900px;
+    max-width: 100%;
     height: auto;
     border-radius: 15px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
     border: 3px solid var(--gold);
+    object-fit: cover; /* 確保圖片比例正確 */
 }
 
 .article-content {
@@ -611,6 +637,8 @@ footer p {
     border-radius: 15px;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
     border: 3px solid var(--gold);
+    width: 100%; /* 確保響應式 */
+    box-sizing: border-box; /* 確保padding不會導致溢出 */
 }
 
 .article-content p {
@@ -684,6 +712,7 @@ footer p {
 
 .related-card img {
     width: 100%;
+    max-width: 100%;
     height: 200px;
     object-fit: cover;
 }
@@ -717,13 +746,19 @@ footer p {
 /* Responsive */
 /* 滑動控制按鈕 */
 .slider-controls {
-    display: flex;
+    display: flex !important;
     justify-content: center;
     gap: 1rem;
     margin-top: 2rem;
-    position: relative;
-    z-index: 1003 !important;
+    position: relative !important; /* 保持相對定位，但在wrapper內 */
+    z-index: 1005 !important; /* 提高z-index，確保在所有元素之上 */
     pointer-events: auto !important;
+    /* 確保按鈕容器可點擊 */
+    isolation: isolate; /* 創建獨立的層疊上下文 */
+    width: 100% !important;
+    /* 確保按鈕在卡片區域之外 */
+    margin-top: 2rem;
+    padding-top: 1rem;
 }
 
 .slide-btn {
@@ -735,7 +770,7 @@ footer p {
     border-radius: 50%;
     font-size: 1.5rem;
     cursor: pointer;
-    z-index: 1004 !important;
+    z-index: 1006 !important; /* 提高z-index，確保在所有元素之上 */
     pointer-events: auto !important;
     position: relative !important;
     transition: all 0.3s;
@@ -749,6 +784,12 @@ footer p {
     /* 確保按鈕在所有情況下都可點擊 */
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    /* 確保按鈕可點擊 */
+    min-width: 50px;
+    min-height: 50px;
+    flex-shrink: 0;
+    /* 確保按鈕在最上層，不被其他元素遮擋 */
+    isolation: isolate;
 }
 
 .slide-btn:hover {
@@ -772,15 +813,35 @@ footer p {
     
     .hero-banner {
         grid-template-columns: 1fr;
+        min-height: auto; /* 讓高度自動調整 */
     }
 
     .hero-image {
         order: -1;
+        padding: 1.5rem;
+    }
+
+    .hero-text {
+        padding: 2.5rem 1.5rem;
     }
 
     .articles-container,
     .topics-grid {
         grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+    }
+
+    .content-block {
+        padding: 2.5rem 2rem;
+    }
+
+    .article-content {
+        padding: 2.5rem 2rem;
+    }
+
+    .articles-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
     }
 }
 
@@ -811,11 +872,21 @@ footer p {
     }
 
     .hero-text {
-        padding: 2rem;
+        padding: 2rem 1.5rem;
     }
 
     .hero-text h1 {
         font-size: 2rem;
+        line-height: 1.3;
+    }
+
+    .hero-text p {
+        font-size: 1.1rem;
+        line-height: 1.6;
+    }
+
+    .hero-image {
+        padding: 1.5rem;
     }
 
     .article-box {
@@ -828,27 +899,117 @@ footer p {
     
     .topics-grid {
         grid-template-columns: 1fr;
+        gap: 1.5rem;
     }
     
     .slide-btn {
         width: 40px;
         height: 40px;
         font-size: 1.2rem;
+        min-width: 40px; /* 確保按鈕不會被壓縮 */
     }
 
     .ad-middle-content {
         padding: 2rem 0;
         margin: 1rem 0;
     }
+
+    .content-block {
+        padding: 2rem 1.5rem;
+    }
+
+    .article-content {
+        padding: 2rem 1.5rem;
+    }
+
+    .page-hero {
+        padding: 3rem 1.5rem;
+    }
+
+    .page-hero h1 {
+        font-size: 2rem;
+    }
+
+    .page-hero p {
+        font-size: 1.1rem;
+    }
+
+    .articles-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .related-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .container {
+        padding: 0 1rem; /* 減少移動端邊距 */
+    }
 }
 
 @media (max-width: 480px) {
+    .hero-text {
+        padding: 1.5rem 1rem;
+    }
+
     .hero-text h1 {
         font-size: 1.6rem;
+        line-height: 1.2;
     }
 
     .hero-text p {
-        font-size: 1.1rem;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .hero-image {
+        padding: 1rem;
+    }
+
+    .content-block {
+        padding: 1.5rem 1rem;
+    }
+
+    .article-content {
+        padding: 1.5rem 1rem;
+    }
+
+    .page-hero {
+        padding: 2rem 1rem;
+    }
+
+    .page-hero h1 {
+        font-size: 1.6rem;
+    }
+
+    .page-hero p {
+        font-size: 1rem;
+    }
+
+    .article-text {
+        padding: 1rem;
+    }
+
+    .topic-info {
+        padding: 1.5rem;
+    }
+
+    .article-item-content {
+        padding: 1.5rem;
+    }
+
+    .container {
+        padding: 0 0.75rem; /* 更小的移動端邊距 */
+    }
+
+    .daily-articles-section h2 {
+        font-size: 2rem;
+    }
+
+    .featured-topics h2 {
+        font-size: 2rem;
     }
 }
 

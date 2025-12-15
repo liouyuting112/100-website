@@ -25,6 +25,9 @@ body {
     font-size: 16px;
     padding-bottom: 120px;
     min-height: 100vh;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
 }
 
 a {
@@ -166,10 +169,14 @@ header {
 
 .hero-area img {
     max-width: 100%;
+    width: 100%;
     height: auto;
     border-radius: 20px;
     box-shadow: 0 10px 40px rgba(107, 76, 122, 0.3);
     border: 4px solid var(--pink-purple);
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
 }
 
 /* Daily Section */
@@ -193,26 +200,35 @@ header {
 .daily-list-wrapper {
     position: relative;
     margin-bottom: 4rem;
-    padding: 60px 0; /* 增加上下內距，為按鈕留出空間 */
+    padding: 40px 0; /* 減少上下內距（原本60px） */
+    z-index: 1;
+    isolation: isolate;
 }
 
 .daily-list {
     overflow: hidden;
     position: relative;
-    height: 400px; /* 固定高度，顯示一個項目 */
+    height: 280px; /* 減少容器高度，與卡片一致 */
+    width: 100%;
+    z-index: 1;
+    pointer-events: none;
 }
 
 .daily-list-track {
+    pointer-events: auto;
     display: flex;
     flex-direction: column;
     transition: transform 0.5s ease;
-    gap: 2rem;
+    gap: 0;
+    will-change: transform;
 }
 
 .daily-item {
-    min-height: 100%;
     flex-shrink: 0;
     width: 100%;
+    height: 280px; /* 減少卡片高度 */
+    display: flex;
+    align-items: center;
 }
 
 .daily-item {
@@ -230,27 +246,43 @@ header {
 
 .daily-item a {
     display: flex;
-    gap: 2rem;
-    align-items: center;
-    padding: 1.5rem;
+    flex-direction: row; /* 大螢幕：圖片在左邊 */
+    gap: 1.5rem;
+    align-items: center; /* 垂直置中 */
+    justify-content: center; /* 水平置中 */
+    padding: 1.2rem;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
 }
 
 .item-image {
     flex-shrink: 0;
-    width: 250px;
-    height: 180px;
-    border-radius: 10px;
+    width: 140px;
+    max-width: 140px;
+    height: auto; /* 讓高度自動適應 */
+    align-self: stretch; /* 讓圖片高度與文字內容一致 */
+    display: flex;
+    align-items: center;
     overflow: hidden;
+    border-radius: 10px;
 }
 
 .item-image img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
 }
 
 .item-content {
     flex: 1;
+    min-width: 0; /* 防止文字溢出 */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* 文字內容垂直置中 */
+    height: 100%;
 }
 
 .item-date {
@@ -266,14 +298,14 @@ header {
 
 .item-content h3 {
     font-size: 1.5rem;
-    color: var(--deep-purple);
     margin-bottom: 1rem;
-    line-height: 1.3;
+    color: var(--text-dark);
 }
 
 .item-content p {
+    font-size: 1rem;
+    line-height: 1.6;
     color: var(--text-gray);
-    line-height: 1.8;
 }
 
 .view-all-wrapper {
@@ -336,7 +368,10 @@ header {
 
 .fortune-card img {
     width: 100%;
-    height: 220px;
+    max-height: 220px;
+    height: auto;
+    min-height: 180px;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
 }
 
@@ -367,6 +402,7 @@ header {
     transform: translateY(-50%);
     z-index: 999;
     width: 160px;
+    max-width: 15vw;
     background: rgba(255, 255, 255, 0.95);
     padding: 1rem;
     border-radius: 15px;
@@ -453,14 +489,19 @@ footer {
     height: 50px;
     border-radius: 50%;
     cursor: pointer;
-    z-index: 1000 !important;
+    z-index: 1005 !important; /* 提高z-index，確保在所有元素之上 */
     pointer-events: auto !important;
     transition: all 0.3s;
-    display: flex;
+    display: flex !important;
     align-items: center;
     justify-content: center;
     line-height: 1;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    /* 確保按鈕可點擊 */
+    isolation: isolate; /* 創建獨立的層疊上下文 */
+    min-width: 50px;
+    min-height: 50px;
+    flex-shrink: 0;
 }
 
 .nav-arrow:hover {
@@ -480,17 +521,48 @@ footer {
 
 /* Responsive */
 @media (max-width: 1024px) {
+    .container {
+        padding: 0 1.5rem;
+    }
+    
+    .hero-area {
+        padding: 3rem 1.5rem;
+    }
+    
+    .hero-area h1 {
+        font-size: 2.5rem;
+    }
+    
+    .hero-area p {
+        font-size: 1.2rem;
+    }
+    
     .fortune-cards {
         grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
     }
 
     .daily-item a {
         flex-direction: column;
+        gap: 1.5rem;
     }
 
     .item-image {
         width: 100%;
-        height: 250px;
+        max-width: 100%;
+        min-width: 100%;
+        height: 180px;
+        max-height: 200px;
+    }
+    
+    .daily-list {
+        height: 260px !important;
+    }
+    
+    .daily-item {
+        height: 260px !important;
+        min-height: 260px !important;
+        max-height: 260px !important;
     }
     
     .nav-arrow {
@@ -500,11 +572,24 @@ footer {
     }
     
     .nav-arrow-prev {
-        top: 12px; /* 在padding區域內，增加一點距離 */
+        top: 12px;
     }
     
     .nav-arrow-next {
-        bottom: 12px; /* 在padding區域內，增加一點距離 */
+        bottom: 12px;
+    }
+    
+    .ad-fixed-left {
+        width: 140px;
+        max-width: 12vw;
+    }
+    
+    .article-header img {
+        max-height: 50vh;
+    }
+    
+    .related-grid {
+        gap: 1.5rem;
     }
 }
 
@@ -576,12 +661,97 @@ footer {
         display: block !important;
     }
 
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .hero-area {
+        padding: 2rem 1rem;
+    }
+    
     .hero-area h1 {
         font-size: 2rem;
+        line-height: 1.3;
+    }
+    
+    .hero-area p {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .hero-area img {
+        max-width: 100%;
+        border-width: 2px;
     }
 
     .fortune-cards {
         grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .fortune-card img {
+        max-height: 200px;
+        min-height: 150px;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    .card-body h3 {
+        font-size: 1.3rem;
+    }
+    
+    .card-body p {
+        font-size: 0.95rem;
+    }
+    
+    .daily-section {
+        margin: 2rem 0;
+        padding: 3rem 0;
+    }
+    
+    .daily-section h2 {
+        font-size: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .daily-list-wrapper {
+        padding: 50px 0;
+        margin-bottom: 2rem;
+    }
+    
+    .daily-list {
+        height: 240px !important;
+    }
+    
+    .daily-item {
+        height: 240px !important;
+        min-height: 240px !important;
+        max-height: 240px !important;
+    }
+    
+    .daily-item a {
+        padding: 1.2rem;
+        gap: 1.2rem;
+    }
+    
+    .item-image {
+        width: 100%;
+        max-width: 100%;
+        min-width: 100%;
+        height: 160px;
+        max-height: 180px;
+    }
+    
+    .item-content h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.8rem;
+    }
+    
+    .item-content p {
+        font-size: 0.95rem;
+        line-height: 1.7;
     }
     
     .nav-arrow {
@@ -591,19 +761,40 @@ footer {
     }
     
     .nav-arrow-prev {
-        top: 8px; /* 在padding區域內，增加一點距離 */
+        top: 8px;
     }
     
     .nav-arrow-next {
-        bottom: 8px; /* 在padding區域內，增加一點距離 */
-    }
-    
-    .daily-list-wrapper {
-        padding: 50px 0; /* 手機版減少內距 */
+        bottom: 8px;
     }
     
     .view-all-wrapper {
-        margin-top: 3rem; /* 手機版減少距離 */
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .view-all-wrapper a {
+        padding: 0.8rem 2rem;
+        font-size: 0.95rem;
+    }
+    
+    .article-header img {
+        max-height: 40vh;
+        border-width: 2px;
+    }
+    
+    .article-content {
+        padding: 2rem 1.5rem;
+    }
+    
+    .related-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .related-card img {
+        max-height: 180px;
+        min-height: 150px;
     }
 
     /* 手機版隱藏底部固定導覽列 */
@@ -628,13 +819,101 @@ footer {
 }
 
 @media (max-width: 480px) {
+    .container {
+        padding: 0 0.8rem;
+    }
+    
+    .hero-area {
+        padding: 1.5rem 0.8rem;
+    }
+    
     .hero-area h1 {
         font-size: 1.6rem;
+        line-height: 1.2;
+    }
+    
+    .hero-area p {
+        font-size: 1rem;
     }
 
     .daily-section h2,
     .fortune-section h2 {
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .daily-section {
+        padding: 2rem 0;
+    }
+    
+    .daily-list {
+        height: 220px !important;
+    }
+    
+    .daily-item {
+        height: 220px !important;
+        min-height: 220px !important;
+        max-height: 220px !important;
+    }
+    
+    .daily-item a {
+        padding: 1rem;
+        gap: 1rem;
+    }
+    
+    .item-image {
+        height: 140px;
+        max-height: 160px;
+    }
+    
+    .item-content h3 {
+        font-size: 1.2rem;
+    }
+    
+    .item-content p {
+        font-size: 0.9rem;
+    }
+    
+    .fortune-card img {
+        max-height: 180px;
+        min-height: 140px;
+    }
+    
+    .card-body {
+        padding: 1.2rem;
+    }
+    
+    .card-body h3 {
+        font-size: 1.2rem;
+    }
+    
+    .card-body p {
+        font-size: 0.9rem;
+    }
+    
+    .article-header h1 {
         font-size: 2rem;
+    }
+    
+    .article-header img {
+        max-height: 35vh;
+    }
+    
+    .article-content {
+        padding: 1.5rem 1rem;
+    }
+    
+    .article-content h2 {
+        font-size: 1.6rem;
+    }
+    
+    .article-content h3 {
+        font-size: 1.3rem;
+    }
+    
+    .related-card img {
+        max-height: 160px;
+        min-height: 140px;
     }
 }
 
@@ -690,6 +969,7 @@ footer {
     line-height: 1.9;
     margin-bottom: 1.5rem;
     font-size: 1.05rem;
+    font-weight: 400;
 }
 
 .content-block a {
@@ -722,10 +1002,11 @@ footer {
 
 .articles-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-    gap: 2.5rem;
-    max-width: 1400px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
     margin: 0 auto;
+    padding: 0 1rem;
 }
 
 .article-item {
@@ -749,7 +1030,8 @@ footer {
 
 .article-item-image {
     width: 100%;
-    padding-top: 60%;
+    padding-top: 55%;
+    max-height: 300px;
     position: relative;
     overflow: hidden;
 }
@@ -828,9 +1110,13 @@ footer {
     width: 100%;
     max-width: 900px;
     height: auto;
+    max-height: 60vh;
     border-radius: 15px;
     box-shadow: 0 10px 40px rgba(107, 76, 122, 0.3);
     border: 4px solid var(--pink-purple);
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
 }
 
 .article-content {
@@ -910,7 +1196,10 @@ footer {
 
 .related-card img {
     width: 100%;
-    height: 200px;
+    max-height: 200px;
+    height: auto;
+    min-height: 150px;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
 }
 
