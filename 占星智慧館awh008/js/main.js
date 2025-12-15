@@ -248,8 +248,10 @@ document.addEventListener('DOMContentLoaded', function() {
     if (articlesTrack && slidePrev && slideNext) {
         let articles = articlesTrack.querySelectorAll('.article-box');
         let currentIndex = 0;
+        // 顯示用的每頁文章數（只用於視覺顯示）
         let articlesPerView = window.innerWidth <= 768 ? 1 : window.innerWidth <= 1024 ? 2 : 3;
-        let totalSlides = Math.ceil(articles.length / articlesPerView);
+        // 總頁數等於總卡片數，因為每次移動一張卡片
+        let totalSlides = articles.length;
         
         // 保存按鈕引用，以便重新初始化時使用
         let slidePrevRef = slidePrev;
@@ -259,34 +261,56 @@ document.addEventListener('DOMContentLoaded', function() {
             // ⚠️ 關鍵：每次更新時重新獲取文章元素（因為CMS可能已經更新了DOM）
             articles = articlesTrack.querySelectorAll('.article-box');
             
-            // 動態判斷響應式狀態
+            // 動態判斷響應式狀態（只用於視覺顯示）
             const isMobile = window.innerWidth <= 768;
             const isTablet = window.innerWidth <= 1024 && window.innerWidth > 768;
             const isDesktop = window.innerWidth > 1024;
             
-            // 根據響應式狀態設置每頁顯示的文章數
+            // 根據響應式狀態設置每頁顯示的文章數（只用於視覺顯示）
             articlesPerView = isMobile ? 1 : isTablet ? 2 : 3;
-            totalSlides = Math.ceil(articles.length / articlesPerView);
+            // 總頁數等於總卡片數，因為每次移動一張卡片
+            totalSlides = articles.length;
             
-            if (articles.length === 0) return;
+            console.log('awh008 - updateSlider 開始執行:', {
+                windowWidth: window.innerWidth,
+                isMobile,
+                isTablet,
+                isDesktop,
+                articlesPerView,
+                articlesLength: articles.length,
+                totalSlides,
+                currentIndex
+            });
+            
+            if (articles.length === 0) {
+                console.warn('awh008 - 沒有找到文章，提前返回');
+                return;
+            }
             
             // 使用wrapper寬度來計算
             const wrapper = articlesTrack.closest('.articles-slider-wrapper');
             const container = articlesTrack.parentElement; // .articles-container
-            if (!container || !wrapper) return;
+            
+            if (!container || !wrapper) {
+                console.error('awh008 - 找不到容器或wrapper，提前返回');
+                return;
+            }
             
             // 確保容器有正確的樣式
             container.style.overflow = 'hidden';
             container.style.position = 'relative';
             container.style.width = '100%';
+            container.style.maxWidth = '100%';
             container.style.display = 'flex';
-            container.style.justifyContent = 'center';
+            container.style.justifyContent = 'center'; // 改回center，讓卡片居中顯示
+            container.style.zIndex = '1';
             
             // 確保track有正確的樣式
             articlesTrack.style.display = 'flex';
             articlesTrack.style.flexWrap = 'nowrap';
             articlesTrack.style.transition = 'transform 0.5s ease';
             articlesTrack.style.willChange = 'transform';
+            articlesTrack.style.pointerEvents = 'auto';
             
             // 獲取容器寬度
             const containerWidth = wrapper.offsetWidth || wrapper.clientWidth || container.offsetWidth || container.clientWidth;
@@ -294,47 +318,78 @@ document.addEventListener('DOMContentLoaded', function() {
             // 確保 currentIndex 在有效範圍內
             currentIndex = Math.max(0, Math.min(currentIndex, totalSlides - 1));
             
-            // ⚠️ 關鍵：使用比例計算，確保卡片在屏幕中間
-            // 計算每個卡片應該佔據的容器寬度比例
-            const cardWidthPercent = 100 / articlesPerView; // 例如：3個卡片 = 33.333%
-            
-            // 計算當前卡片應該移動到的位置（百分比）
-            const targetPositionPercent = currentIndex * cardWidthPercent;
-            
-            // 轉換為實際的 px 值
-            const targetPositionPx = (containerWidth * targetPositionPercent) / 100;
-            
-            // 計算單個卡片的實際寬度（px）
-            const singleCardWidthPx = containerWidth / articlesPerView;
-            
-            // 計算居中偏移量：讓當前卡片在容器中間
-            // 偏移量 = (容器寬度 - 單個卡片寬度) / 2
-            const offsetToCenter = (containerWidth - singleCardWidthPx) / 2;
-            
-            // 總偏移量：先移動到目標位置，然後調整到中間
-            const translateX = -targetPositionPx + offsetToCenter;
-            
-            articlesTrack.style.transform = `translateX(${translateX}px)`;
-            
-            console.log('awh008 - 比例滑動:', {
-                containerWidth,
-                articlesPerView,
-                cardWidthPercent: `${cardWidthPercent}%`,
-                targetPositionPercent: `${targetPositionPercent}%`,
-                targetPositionPx,
-                singleCardWidthPx,
-                offsetToCenter,
-                translateX,
-                currentIndex,
-                totalSlides,
-                isMobile,
-                isTablet,
-                isDesktop
-            });
+            // ⚠️ 關鍵：每次只移動一張卡片的寬度（跟手機一樣）
+            if (articles.length > 0 && articles[currentIndex]) {
+                // 獲取第一張卡片和當前卡片
+                const firstCard = articles[0];
+                const currentCard = articles[currentIndex];
+                
+                // 獲取第一張卡片的寬度（使用offsetWidth，不受transform影響）
+                const cardWidth = firstCard.offsetWidth;
+                
+                // 計算單張卡片的移動距離：如果有第二張卡片，直接測量距離
+                let cardSpacing = 0;
+                if (articles.length > 1 && articles[1]) {
+                    // 使用offsetLeft來獲取相對於父元素的位置（不受transform影響）
+                    const firstCardLeft = firstCard.offsetLeft;
+                    const secondCardLeft = articles[1].offsetLeft;
+                    // 第二張卡片左邊緣 - 第一張卡片左邊緣 = 卡片寬度 + gap
+                    const cardsDistance = secondCardLeft - firstCardLeft;
+                    cardSpacing = cardsDistance - cardWidth;
+                } else {
+                    // 如果只有一張卡片，使用CSS的gap值
+                    const trackComputedStyle = window.getComputedStyle(articlesTrack);
+                    cardSpacing = parseFloat(trackComputedStyle.gap) || 0;
+                }
+                
+                // 單張卡片佔據的總寬度（卡片寬度 + 間距）
+                const cardTotalWidth = cardWidth + cardSpacing;
+                
+                // 計算需要移動的距離：移動 currentIndex 張卡片
+                const translateX = -(currentIndex * cardTotalWidth);
+                
+                // 計算居中偏移量：讓當前卡片在容器中間
+                // 偏移量 = (容器寬度 - 卡片寬度) / 2
+                const offsetToCenter = (containerWidth - cardWidth) / 2;
+                
+                // 第一張卡片相對於track的位置（初始位置，不受transform影響）
+                const firstCardLeft = firstCard.offsetLeft;
+                
+                // 總偏移量：移動距離 + 居中偏移 + 第一張卡片的初始位置
+                const finalTranslateX = translateX + offsetToCenter + firstCardLeft;
+                
+                articlesTrack.style.transform = `translateX(${finalTranslateX}px)`;
+                
+                console.log('awh008 - 單卡片滑動 (大螢幕也一樣):', {
+                    containerWidth,
+                    cardWidth,
+                    cardSpacing,
+                    cardTotalWidth,
+                    firstCardLeft,
+                    currentIndex,
+                    translateX,
+                    offsetToCenter,
+                    finalTranslateX,
+                    totalSlides,
+                    isMobile,
+                    isTablet,
+                    isDesktop,
+                    windowWidth: window.innerWidth
+                });
+            } else {
+                console.error('awh008 - 找不到卡片，currentIndex:', currentIndex);
+            }
             
             if (slidePrevRef && slideNextRef) {
                 slidePrevRef.disabled = currentIndex === 0;
                 slideNextRef.disabled = currentIndex >= totalSlides - 1;
+                
+                console.log('awh008 - 按鈕狀態:', {
+                    prevDisabled: slidePrevRef.disabled,
+                    nextDisabled: slideNextRef.disabled,
+                    currentIndex,
+                    totalSlides
+                });
             }
         }
         
@@ -343,26 +398,58 @@ document.addEventListener('DOMContentLoaded', function() {
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
-                const newArticlesPerView = window.innerWidth <= 768 ? 1 : window.innerWidth <= 1024 ? 2 : 3;
-                if (newArticlesPerView !== articlesPerView) {
-                    currentIndex = 0;
+                // 重新計算總頁數（因為每次移動一張，總頁數等於總卡片數）
+                totalSlides = articles.length;
+                // 確保 currentIndex 不超過總頁數
+                if (currentIndex >= totalSlides) {
+                    currentIndex = Math.max(0, totalSlides - 1);
                 }
-                // 即使 articlesPerView 沒變，也要重新計算（因為容器寬度可能改變）
+                // 重新計算滑動位置
                 updateSlider();
             }, 250);
         });
         
         function nextSlide() {
+            // 重新獲取文章數量，確保使用最新值
+            articles = articlesTrack.querySelectorAll('.article-box');
+            totalSlides = articles.length; // 總頁數等於總卡片數
+            
+            console.log('awh008 - nextSlide called', {
+                currentIndex,
+                totalSlides,
+                articlesLength: articles.length,
+                windowWidth: window.innerWidth,
+                canMove: currentIndex < totalSlides - 1
+            });
+            
             if (currentIndex < totalSlides - 1) {
                 currentIndex++;
+                console.log('awh008 - 移動到下一張卡片，新索引:', currentIndex);
                 updateSlider();
+            } else {
+                console.warn('awh008 - 已經是最後一張，無法繼續');
             }
         }
         
         function prevSlide() {
+            // 重新獲取文章數量，確保使用最新值
+            articles = articlesTrack.querySelectorAll('.article-box');
+            totalSlides = articles.length; // 總頁數等於總卡片數
+            
+            console.log('awh008 - prevSlide called', {
+                currentIndex,
+                totalSlides,
+                articlesLength: articles.length,
+                windowWidth: window.innerWidth,
+                canMove: currentIndex > 0
+            });
+            
             if (currentIndex > 0) {
                 currentIndex--;
+                console.log('awh008 - 移動到上一張卡片，新索引:', currentIndex);
                 updateSlider();
+            } else {
+                console.warn('awh008 - 已經是第一張，無法繼續');
             }
         }
         
@@ -372,24 +459,30 @@ document.addEventListener('DOMContentLoaded', function() {
         const btnNext = slideNextRef;
         
         // 重新設置按鈕樣式（強制設置，確保桌面版和響應式都可點擊）
-        btnPrev.style.zIndex = '1004';
+        btnPrev.style.zIndex = '1006'; // 提高z-index
         btnPrev.style.pointerEvents = 'auto';
         btnPrev.style.cursor = 'pointer';
         btnPrev.style.position = 'relative';
         btnPrev.style.display = 'flex';
         btnPrev.style.alignItems = 'center';
         btnPrev.style.justifyContent = 'center';
+        btnPrev.style.minWidth = '50px';
+        btnPrev.style.minHeight = '50px';
+        btnPrev.style.flexShrink = '0';
         btnPrev.setAttribute('tabindex', '0');
         btnPrev.setAttribute('role', 'button');
         btnPrev.setAttribute('type', 'button');
         
-        btnNext.style.zIndex = '1004';
+        btnNext.style.zIndex = '1006'; // 提高z-index
         btnNext.style.pointerEvents = 'auto';
         btnNext.style.cursor = 'pointer';
         btnNext.style.position = 'relative';
         btnNext.style.display = 'flex';
         btnNext.style.alignItems = 'center';
         btnNext.style.justifyContent = 'center';
+        btnNext.style.minWidth = '50px';
+        btnNext.style.minHeight = '50px';
+        btnNext.style.flexShrink = '0';
         btnNext.setAttribute('tabindex', '0');
         btnNext.setAttribute('role', 'button');
         btnNext.setAttribute('type', 'button');
@@ -397,18 +490,44 @@ document.addEventListener('DOMContentLoaded', function() {
         // 確保按鈕容器也可點擊
         const sliderControls = btnPrev.closest('.slider-controls');
         if (sliderControls) {
-            sliderControls.style.zIndex = '1003';
+            sliderControls.style.zIndex = '1005'; // 提高z-index
             sliderControls.style.pointerEvents = 'auto';
-            sliderControls.style.position = 'relative';
+            sliderControls.style.position = 'relative'; // 保持相對定位
+            sliderControls.style.display = 'flex'; // 確保顯示
+            sliderControls.style.isolation = 'isolate'; // 創建獨立的層疊上下文
+            sliderControls.style.width = '100%';
+            sliderControls.style.marginTop = '2rem';
+            sliderControls.style.paddingTop = '1rem';
         }
         
+        // ⚠️ 關鍵：只使用一個事件監聽器，避免重複觸發
         // 使用onclick確保事件綁定
+        let isSliding = false; // 防止重複觸發
+        
         btnPrev.onclick = function(e) {
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
-            console.log('awh008 prev button clicked (onclick)');
+            
+            if (isSliding || btnPrev.disabled) {
+                console.log('awh008 - 防止重複觸發或按鈕已禁用');
+                return false;
+            }
+            
+            isSliding = true;
+            console.log('awh008 prev button clicked (onclick)', {
+                windowWidth: window.innerWidth,
+                isDesktop: window.innerWidth > 1024,
+                currentIndex
+            });
+            
             prevSlide();
+            
+            // 300ms後允許下一次滑動
+            setTimeout(() => {
+                isSliding = false;
+            }, 300);
+            
             return false;
         };
         
@@ -416,48 +535,28 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
-            console.log('awh008 next button clicked (onclick)');
+            
+            if (isSliding || btnNext.disabled) {
+                console.log('awh008 - 防止重複觸發或按鈕已禁用');
+                return false;
+            }
+            
+            isSliding = true;
+            console.log('awh008 next button clicked (onclick)', {
+                windowWidth: window.innerWidth,
+                isDesktop: window.innerWidth > 1024,
+                currentIndex
+            });
+            
             nextSlide();
+            
+            // 300ms後允許下一次滑動
+            setTimeout(() => {
+                isSliding = false;
+            }, 300);
+            
             return false;
         };
-        
-        // 同時使用addEventListener作為備份（使用捕獲階段）
-        btnPrev.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            console.log('awh008 prev button clicked (addEventListener capture)');
-            prevSlide();
-            return false;
-        }, true);
-        
-        btnNext.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            console.log('awh008 next button clicked (addEventListener capture)');
-            nextSlide();
-            return false;
-        }, true);
-        
-        // 同時使用冒泡階段
-        btnPrev.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            console.log('awh008 prev button clicked (addEventListener bubble)');
-            prevSlide();
-            return false;
-        }, false);
-        
-        btnNext.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            e.stopImmediatePropagation();
-            console.log('awh008 next button clicked (addEventListener bubble)');
-            nextSlide();
-            return false;
-        }, false);
         
         // 測試按鈕是否可點擊
         console.log('awh008 - 按鈕設置完成:', {
@@ -478,9 +577,28 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         // 延遲初始化，確保元素完全渲染
+        console.log('awh008 - 準備初始化滑動器', {
+            windowWidth: window.innerWidth,
+            articlesTrack: !!articlesTrack,
+            slidePrevRef: !!slidePrevRef,
+            slideNextRef: !!slideNextRef,
+            articlesCount: articles.length
+        });
+        
+        // 立即執行一次，確保大屏幕也能初始化
+        updateSlider();
+        
+        // 延遲再執行一次，確保DOM完全渲染
         setTimeout(() => {
+            console.log('awh008 - 延遲初始化滑動器');
             updateSlider();
         }, 100);
+        
+        // 再延遲一次，確保CMS內容加載完成後也能初始化
+        setTimeout(() => {
+            console.log('awh008 - 第二次延遲初始化滑動器');
+            updateSlider();
+        }, 500);
         
         // 監聽CMS內容更新事件，自動重新初始化（不依賴CMS主動調用）
         document.addEventListener('cmsContentUpdated', (e) => {
@@ -499,24 +617,30 @@ document.addEventListener('DOMContentLoaded', function() {
                         slideNextRef = newSlideNext;
                         
                         // 重新設置按鈕樣式（強制設置，確保桌面版和響應式都可點擊）
-                        slidePrevRef.style.zIndex = '1004';
+                        slidePrevRef.style.zIndex = '1006'; // 提高z-index
                         slidePrevRef.style.pointerEvents = 'auto';
                         slidePrevRef.style.cursor = 'pointer';
                         slidePrevRef.style.position = 'relative';
                         slidePrevRef.style.display = 'flex';
                         slidePrevRef.style.alignItems = 'center';
                         slidePrevRef.style.justifyContent = 'center';
+                        slidePrevRef.style.minWidth = '50px';
+                        slidePrevRef.style.minHeight = '50px';
+                        slidePrevRef.style.flexShrink = '0';
                         slidePrevRef.setAttribute('tabindex', '0');
                         slidePrevRef.setAttribute('role', 'button');
                         slidePrevRef.setAttribute('type', 'button');
                         
-                        slideNextRef.style.zIndex = '1004';
+                        slideNextRef.style.zIndex = '1006'; // 提高z-index
                         slideNextRef.style.pointerEvents = 'auto';
                         slideNextRef.style.cursor = 'pointer';
                         slideNextRef.style.position = 'relative';
                         slideNextRef.style.display = 'flex';
                         slideNextRef.style.alignItems = 'center';
                         slideNextRef.style.justifyContent = 'center';
+                        slideNextRef.style.minWidth = '50px';
+                        slideNextRef.style.minHeight = '50px';
+                        slideNextRef.style.flexShrink = '0';
                         slideNextRef.setAttribute('tabindex', '0');
                         slideNextRef.setAttribute('role', 'button');
                         slideNextRef.setAttribute('type', 'button');
@@ -524,18 +648,34 @@ document.addEventListener('DOMContentLoaded', function() {
                         // 確保按鈕容器也可點擊
                         const sliderControlsReinit = slidePrevRef.closest('.slider-controls');
                         if (sliderControlsReinit) {
-                            sliderControlsReinit.style.zIndex = '1003';
+                            sliderControlsReinit.style.zIndex = '1005'; // 提高z-index
                             sliderControlsReinit.style.pointerEvents = 'auto';
-                            sliderControlsReinit.style.position = 'relative';
+                            sliderControlsReinit.style.position = 'relative'; // 保持相對定位
+                            sliderControlsReinit.style.display = 'flex'; // 確保顯示
+                            sliderControlsReinit.style.isolation = 'isolate'; // 創建獨立的層疊上下文
+                            sliderControlsReinit.style.width = '100%';
+                            sliderControlsReinit.style.marginTop = '2rem';
+                            sliderControlsReinit.style.paddingTop = '1rem';
                         }
                         
-                        // 重新綁定事件
+                        // 重新綁定事件（使用相同的防重複邏輯）
                         slidePrevRef.onclick = function(e) {
                             e.preventDefault();
                             e.stopPropagation();
                             e.stopImmediatePropagation();
+                            
+                            if (isSliding || slidePrevRef.disabled) {
+                                return false;
+                            }
+                            
+                            isSliding = true;
                             console.log('awh008 prev button clicked (reinit)');
                             prevSlide();
+                            
+                            setTimeout(() => {
+                                isSliding = false;
+                            }, 300);
+                            
                             return false;
                         };
                         
@@ -543,29 +683,21 @@ document.addEventListener('DOMContentLoaded', function() {
                             e.preventDefault();
                             e.stopPropagation();
                             e.stopImmediatePropagation();
+                            
+                            if (isSliding || slideNextRef.disabled) {
+                                return false;
+                            }
+                            
+                            isSliding = true;
                             console.log('awh008 next button clicked (reinit)');
                             nextSlide();
+                            
+                            setTimeout(() => {
+                                isSliding = false;
+                            }, 300);
+                            
                             return false;
                         };
-                        
-                        // 重新綁定 addEventListener
-                        slidePrevRef.addEventListener('click', function(e) {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            e.stopImmediatePropagation();
-                            console.log('awh008 prev button clicked (addEventListener reinit)');
-                            prevSlide();
-                            return false;
-                        }, true);
-                        
-                        slideNextRef.addEventListener('click', function(e) {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            e.stopImmediatePropagation();
-                            console.log('awh008 next button clicked (addEventListener reinit)');
-                            nextSlide();
-                            return false;
-                        }, true);
                         
                         // 重置索引並更新滑動器
                         currentIndex = 0;
